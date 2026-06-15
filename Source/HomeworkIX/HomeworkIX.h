@@ -1,0 +1,63 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Interfaces/IPluginManager.h"
+
+class HomeWorkIXLibrary
+{
+public:
+	static void MyPrintString(const AActor* InWorldContextActor, const FString& InString, float InTimeToDisplay = 1.f, FColor InColor = FColor::White)
+	{
+		if (IsValid(GEngine) && IsValid(InWorldContextActor))
+		{
+			if (InWorldContextActor->GetNetMode() == NM_Client || InWorldContextActor->GetNetMode() == NM_ListenServer)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, InTimeToDisplay, InColor, InString);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Log, TEXT("%s"), *InString);
+			}
+		}
+	}
+	
+	static FString GetNetModeString(const AActor* InWorldContextActor)
+	{
+		FString NetModeString = TEXT("None");
+		if (IsValid(InWorldContextActor))
+		{
+			ENetMode NetMode = InWorldContextActor->GetNetMode();
+			if (NetMode == ENetMode::NM_Client)
+			{
+				NetModeString = TEXT("Client");
+			}
+			else
+			{
+				if (NetMode == NM_Standalone)
+				{
+					NetModeString = TEXT("Standalone");
+				}
+				else
+				{
+					NetModeString = TEXT("Server");
+				}
+			}
+		}
+		return NetModeString;
+	}
+	
+	static FString GetRoleString(const AActor* InActor)
+	{
+		FString RoleString = TEXT("None");
+		if (IsValid(InActor))
+		{
+			FString LocalRoleString = UEnum::GetValueAsString(TEXT("Engine.ENetRole"), InActor->GetLocalRole());
+			FString RemoteRoleString = UEnum::GetValueAsString(TEXT("Engine.ENetRole"), InActor->GetRemoteRole());
+			
+			RoleString = FString::Printf(TEXT("%s / %s"), *LocalRoleString, *RemoteRoleString);
+		}
+		return RoleString;
+	}
+};
